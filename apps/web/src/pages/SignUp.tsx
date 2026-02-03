@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getFirebaseAuth } from "../lib/firebase/index.js";
+import { getFirebaseAuth, isFirebaseConfigured } from "../lib/firebase/index.js";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { ROUTES } from "../router/routes.js";
 
@@ -9,6 +9,26 @@ export function SignUp() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  if (!isFirebaseConfigured()) {
+    return (
+      <div className="p-6 max-w-md mx-auto">
+        <h1 className="text-2xl font-bold">Sign up</h1>
+        <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded text-sm text-amber-900">
+          <p className="font-medium">Firebase is not configured.</p>
+          <p className="mt-2">
+            Copy <code className="bg-amber-100 px-1 rounded">.env.example</code> to{" "}
+            <code className="bg-amber-100 px-1 rounded">.env</code> in the project root and set the{" "}
+            <code className="bg-amber-100 px-1 rounded">VITE_FIREBASE_*</code> variables. Then restart the dev server.
+          </p>
+        </div>
+        <p className="mt-4 text-sm">
+          Already have an account? <Link to={ROUTES.LOGIN} className="text-blue-600 underline">Log in</Link>
+        </p>
+      </div>
+    );
+  }
+
   const auth = getFirebaseAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {

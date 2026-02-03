@@ -54,7 +54,7 @@ export function World({ app, worldContainer, currentBoardId, position, boardPosi
           parentContainer={parent}
           wx={b.wx}
           wy={b.wy}
-          themeId={b.isCurrent ? "default" : undefined}
+          themeId={b.isCurrent ? "current" : "neighbor"}
         />
       ))}
       {boards.map((b) => {

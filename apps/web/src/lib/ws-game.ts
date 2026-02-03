@@ -12,11 +12,26 @@ export interface GameWs {
   close: () => void;
 }
 
+export interface ConnectGameWsOptions {
+  onMessage: (msg: ServerMessage) => void;
+  onOpen?: () => void;
+  onClose?: () => void;
+}
+
+export function connectGameWs(url: string, onMessage: (msg: ServerMessage) => void): GameWs;
+export function connectGameWs(url: string, options: ConnectGameWsOptions): GameWs;
 export function connectGameWs(
   url: string,
-  onMessage: (msg: ServerMessage) => void
+  onMessageOrOptions: ((msg: ServerMessage) => void) | ConnectGameWsOptions
 ): GameWs {
+  const onMessage = typeof onMessageOrOptions === "function" ? onMessageOrOptions : onMessageOrOptions.onMessage;
+  const onOpen = typeof onMessageOrOptions === "function" ? undefined : onMessageOrOptions.onOpen;
+  const onClose = typeof onMessageOrOptions === "function" ? undefined : onMessageOrOptions.onClose;
+
   const ws = new WebSocket(url);
+  ws.onopen = () => onOpen?.();
+  ws.onclose = () => onClose?.();
+  ws.onerror = () => onClose?.();
   ws.onmessage = (event) => {
     try {
       const msg = JSON.parse(event.data as string) as ServerMessage;

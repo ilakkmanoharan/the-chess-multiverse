@@ -24,7 +24,7 @@ export function BoardLayer({ app, parentContainer, wx, wy, themeId }: BoardLayer
     if (!app) return;
     const parent = parentContainer ?? app.stage;
     const theme = themeId ? THEME_COLORS[themeId] : undefined;
-    const board = createBoardGraphics(theme);
+    const board = createBoardGraphics(theme, themeId === "current");
     const container = new Container();
     container.x = wx * TILE_SIZE * 8;
     container.y = wy * TILE_SIZE * 8;

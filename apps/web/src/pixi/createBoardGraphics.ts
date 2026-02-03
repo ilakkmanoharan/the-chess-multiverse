@@ -1,10 +1,10 @@
 import { Graphics } from "pixi.js";
 import { TILE_SIZE } from "./constants.js";
-import { LIGHT_TILE, DARK_TILE, BORDER_COLOR } from "./colors.js";
+import { LIGHT_TILE, DARK_TILE, BORDER_COLOR, CURRENT_BOARD_BORDER } from "./colors.js";
 
 type ThemeColors = { light: number; dark: number };
 
-export function createBoardGraphics(theme?: ThemeColors): Graphics {
+export function createBoardGraphics(theme?: ThemeColors, highlightCurrent = false): Graphics {
   const light = theme?.light ?? LIGHT_TILE;
   const dark = theme?.dark ?? DARK_TILE;
   const g = new Graphics();
@@ -21,6 +21,10 @@ export function createBoardGraphics(theme?: ThemeColors): Graphics {
       g.drawRect(x, y, TILE_SIZE, TILE_SIZE);
       g.endFill();
     }
+  }
+  if (highlightCurrent) {
+    g.lineStyle(4, CURRENT_BOARD_BORDER);
+    g.drawRect(2, 2, size - 4, size - 4);
   }
   return g;
 }

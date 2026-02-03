@@ -4,9 +4,9 @@ import { useWsStore } from "../stores/ws-store.js";
 import {
   dispatchGameState,
   dispatchJoined,
-  dispatchMoveApplied,
   dispatchBoardTransition,
 } from "../stores/actions.js";
+import { useMoveAnimationStore } from "../stores/move-animation-store.js";
 import { WS_URL } from "../constants/ws.js";
 import { GameConnectionProvider } from "../contexts/GameConnectionContext.js";
 
@@ -21,36 +21,37 @@ export function WebSocketProvider({ children, wsUrl = WS_URL }: WebSocketProvide
 
   useEffect(() => {
     const url = wsUrl;
-    const ws = connectGameWs(url, (msg) => {
-      useWsStore.getState().setLastMessage(msg);
-      switch (msg.type) {
-        case "joined":
-          dispatchJoined(msg.playerId, msg.boardId, msg.color);
-          break;
-        case "game_state":
-          dispatchGameState(msg.boardId, msg.position, msg.turn, msg.status);
-          break;
-        case "move_applied": {
-          const MOVE_ANIMATION_MS = 280;
-          const payload = { boardId: msg.boardId, move: msg.move, status: msg.status };
-          setTimeout(() => {
-            dispatchMoveApplied(payload.boardId, payload.move, payload.status);
-          }, MOVE_ANIMATION_MS);
-          break;
+    setConnected(false);
+    const ws = connectGameWs(url, {
+      onMessage(msg) {
+        useWsStore.getState().setLastMessage(msg);
+        switch (msg.type) {
+          case "joined":
+            dispatchJoined(msg.playerId, msg.boardId, msg.color);
+            break;
+          case "game_state":
+            dispatchGameState(msg.boardId, msg.position, msg.turn, msg.status);
+            break;
+          case "move_applied": {
+            useMoveAnimationStore.getState().setPending({
+              boardId: msg.boardId,
+              move: msg.move,
+              status: msg.status,
+            });
+            break;
+          }
+          case "board_transition":
+            dispatchBoardTransition(msg.fromBoardId, msg.toBoardId, msg.direction);
+            break;
+          default:
+            break;
         }
-        case "board_transition":
-          dispatchBoardTransition(msg.fromBoardId, msg.toBoardId, msg.direction);
-          break;
-        default:
-          break;
-      }
+      },
+      onOpen: () => setConnected(true),
+      onClose: () => setConnected(false),
     });
     wsRef.current = ws;
-    const wsNative = (ws as unknown as { _ws?: WebSocket })._ws;
-    const checkConnected = () => setConnected(wsNative?.readyState === WebSocket.OPEN);
-    const interval = setInterval(checkConnected, 200);
     return () => {
-      clearInterval(interval);
       ws.close();
       wsRef.current = null;
       setConnected(false);
