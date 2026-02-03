@@ -1,0 +1,20 @@
+rules_version = '2';
+// Firebase Storage Security Rules: The Chess Multiverse
+// https://firebase.google.com/docs/storage/security
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // User uploads: e.g. avatars at users/{uid}/...
+    match /users/{userId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Game assets (e.g. board themes, piece sprites): readable by all, write via Admin only
+    match /assets/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "the-chess-multiverse",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w shared && npm run build -w server && npm run build -w web",
+    "dev": "npm run dev:server & npm run dev:web",
+    "dev:web": "npm run dev -w web",
+    "dev:server": "npm run dev -w server",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "seed:firestore": "npm run seed:firestore -w server",
+    "clean": "npm run clean --workspaces --if-present; rm -rf node_modules"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

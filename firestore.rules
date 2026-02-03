@@ -1,0 +1,29 @@
+rules_version = '2';
+// Firestore Security Rules: The Chess Multiverse
+// https://firebase.google.com/docs/firestore/security/get-started
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profiles: user can read/write only their own document (doc id = uid)
+    match /profiles/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Boards: authenticated users can read; writes via Admin SDK or restrict as needed
+    match /boards/{boardId} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if request.auth != null;
+      // For production you may restrict writes to server-only (no client writes):
+      // allow read: if request.auth != null;
+      // allow write: if false;
+    }
+
+    // Sessions: user can read all (for lobby); can write only their own (doc id = playerId)
+    match /sessions/{playerId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == playerId;
+      allow delete: if request.auth != null && request.auth.uid == playerId;
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Environment (uncomment if you add secrets; .env currently matches .env.example)
+# .env
+.env.local
+.env.*.local
+
+# Firebase service account key (never commit)
+**/serviceAccountKey.json
+**/*-firebase-adminsdk-*.json
+
+# Project-private (specs, plans, notes)
+private/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.log
